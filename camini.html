@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión #1: El Problema del Viajante</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --panel-bg: #181a26;
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff007f;
+            --neon-green: #39ff14;
+            --neon-yellow: #fff01f;
+            --text-color: #e0e6ed;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+
+        /* Animación especial de victoria total */
+        body.victory-pulse {
+            animation: victoryBg 1s infinite alternate;
+        }
+
+        @keyframes victoryBg {
+            0% { background-color: #0d0e15; }
+            100% { background-color: #072b1a; }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .game-board {
+            position: relative;
+            background-color: var(--panel-bg);
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            height: 450px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .node {
+            position: absolute;
+            z-index: 2;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .node:hover {
+            transform: scale(1.1);
+        }
+
+        .node-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background-color: #24273a;
+            border: 3px solid #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .node-label {
+            margin-top: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: rgba(13, 14, 21, 0.8);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+
+        #node-casa .node-icon { border-color: var(--neon-yellow); box-shadow: 0 0 10px rgba(255, 240, 31, 0.4); }
+        
+        .node.visited .node-icon {
+            border-color: var(--neon-green) !important;
+            box-shadow: 0 0 15px var(--neon-green) !important;
+        }
+
+        .node.current .node-icon {
+            border-color: var(--neon-pink) !important;
+            box-shadow: 0 0 20px var(--neon-pink) !important;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Celebración en los nodos */
+        .victory-dance {
+            animation: dance 0.5s infinite alternate !important;
+        }
+
+        @keyframes dance {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .edge-weight {
+            position: absolute;
+            z-index: 1;
+            background: #0d0e15;
+            color: var(--neon-blue);
+            font-weight: bold;
+            font-size: 14px;
+            padding: 2px 6px;
+            border-radius: 8px;
+            border: 1px solid var(--neon-blue);
+            text-shadow: 0 0 2px var(--neon-blue);
+            box-shadow: 0 0 5px rgba(0, 240, 255, 0.2);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .game-board { height: 350px; }
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            color: var(--neon-blue);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            padding-bottom: 8px;
+        }
+
+        .stat-box {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+            margin: 10px 0;
+        }
+
+        .route-log {
+            font-family: monospace;
+            background: #0d0e15;
+            padding: 8px;
+            border-radius: 5px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .route-step {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--neon-pink);
+            border: 2px solid var(--neon-pink);
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 0 5px rgba(255, 0, 127, 0.2);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: var(--neon-pink);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        .feedback {
+            font-weight: bold;
+            margin-top: 10px;
+            min-height: 24px;
+            font-size: 15px;
+        }
+        .success { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+        .error { color: var(--neon-pink); text-shadow: 0 0 8px var(--neon-pink); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Misión #1: Vamos de Compras</h1>
+        <p class="subtitle">Ayuda a Benjamín a visitar los 4 negocios y volver a casa en el menor tiempo posible</p>
+    </header>
+
+    <div class="container">
+        <div class="game-board" id="board">
+            <canvas id="mapCanvas"></canvas>
+
+            <div class="node current" id="node-casa" style="left: 30%; top: 75%;" onclick="selectNode('casa')">
+                <div class="node-icon">🏠</div>
+                <div class="node-label">Casa (Benjamín)</div>
+            </div>
+
+            <div class="node" id="node-peluqueria" style="left: 10%; top: 30%;" onclick="selectNode('peluqueria')">
+                <div class="node-icon">✂️</div>
+                <div class="node-label">Peluquería</div>
+            </div>
+
+            <div class="node" id="node-supermercado" style="left: 45%; top: 32%;" onclick="selectNode('supermercado')">
+                <div class="node-icon">🛒</div>
+                <div class="node-label">Supermercado</div>
+            </div>
+
+            <div class="node" id="node-pasteleria" style="left: 75%; top: 12%;" onclick="selectNode('pasteleria')">
+                <div class="node-icon">🧁</div>
+                <div class="node-label">Pastelería</div>
+            </div>
+
+            <div class="node" id="node-cafe" style="left: 80%; top: 52%;" onclick="selectNode('cafe')">
+                <div class="node-icon">☕</div>
+                <div class="node-label">Café</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel">
+                <h3>Progreso del Viaje</h3>
+                <div>Tiempo acumulado:</div>
+                <div class="stat-box" id="time-display">0 min</div>
+                <div>Ruta actual:</div>
+                <div class="route-log" id="route-log">
+                    <span class="route-step">🏠 Casa</span>
+                </div>
+                <div class="feedback" id="feedback-msg"></div>
+            </div>
+
+            <div class="panel">
+                <h3>Objetivos e Instrucciones</h3>
+                <ul style="padding-left: 20px; margin: 5px 0; font-size: 14px; line-height: 1.5;">
+                    <li>Haz clic en los negocios vecinos para moverte hacia ellos.</li>
+                    <li>Debes visitar de forma obligatoria los <strong style="color:var(--neon-blue)">4 negocios</strong>.</li>
+                    <li>Termina regresando a la <strong style="color:var(--neon-yellow)">Casa 🏠</strong>.</li>
+                    <li>¡Encuentra el circuito óptimo más rápido!</li>
+                </ul>
+                <button class="btn" onclick="resetGame()">Reiniciar Ruta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicialización de la API de Audio del Navegador
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Función para reproducir sonidos artificiales mediante frecuencias
+        function playTone(freq, type, duration) {
+            try {
+                initAudio();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                // Efecto fade-out para que no suene cortado estrepitosamente
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio no soportado o bloqueado por el navegador.");
+            }
+        }
+
+        // Sonidos específicos del juego
+        function soundStep() { playTone(587.33, 'sine', 0.15); } // Nota Re5 rápida y limpia
+        function soundError() { playTone(150, 'sawtooth', 0.3); } // Tono grave robótico
+        function soundSuccess() { // Dos tonos ascendentes
+            playTone(523.25, 'sine', 0.1); 
+            setTimeout(() => playTone(659.25, 'sine', 0.2), 100);
+        }
+        function soundVictoryMelody() { // Arpegio de victoria cyberpunk
+            let notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, index) => {
+                setTimeout(() => playTone(freq, 'triangle', 0.25), index * 120);
+            });
+        }
+
+        // Definición de las conexiones válidas (Grafo)
+        const graph = {
+            'casa': { 'peluqueria': 10, 'supermercado': 5, 'cafe': 15 },
+            'peluqueria': { 'casa': 10, 'supermercado': 15, 'pasteleria': 20 },
+            'supermercado': { 'casa': 5, 'peluqueria': 15, 'pasteleria': 10, 'cafe': 10 },
+            'pasteleria': { 'peluqueria': 20, 'supermercado': 10, 'cafe': 10 },
+            'cafe': { 'casa': 15, 'supermercado': 10, 'pasteleria': 10 }
+        };
+
+        const namesTranslate = {
+            'casa': '🏠 Casa',
+            'peluqueria': '✂️ Peluquería',
+            'supermercado': '🛒 Super',
+            'pasteleria': '🧁 Pastelería',
+            'cafe': '☕ Café'
+        };
+
+        let currentPosition = 'casa';
+        let route = ['casa'];
+        let totalTime = 0;
+        let visitedShops = new Set();
+        const totalShopsCount = 4;
+
+        window.addEventListener('load', () => {
+            setupCanvas();
+            drawMapConnections();
+            window.addEventListener('resize', () => {
+                setupCanvas();
+                drawMapConnections();
+            });
+        });
+
+        function setupCanvas() {
+            const canvas = document.getElementById('mapCanvas');
+            const board = document.getElementById('board');
+            canvas.width = board.clientWidth;
+            canvas.height = board.clientHeight;
+        }
+
+        function drawMapConnections() {
+            const canvas = document.getElementById('mapCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            document.querySelectorAll('.edge-weight').forEach(el => el.remove());
+            const drawnPairs = new Set();
+
+            for (let fromNode in graph) {
+                for (let toNode in graph[fromNode]) {
+                    const pairKey = [fromNode, toNode].sort().join('-');
+                    if (drawnPairs.has(pairKey)) continue;
+                    drawnPairs.add(pairKey);
+
+                    const elFrom = document.getElementById(`node-${fromNode}`);
+                    const elTo = document.getElementById(`node-${toNode}`);
+
+                    const x1 = elFrom.offsetLeft + elFrom.offsetWidth / 2;
+                    const y1 = elFrom.offsetTop + elFrom.offsetHeight / 2 - 10;
+                    const x2 = elTo.offsetLeft + elTo.offsetWidth / 2;
+                    const y2 = elTo.offsetTop + elTo.offsetHeight / 2 - 10;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    
+                    const weightLabel = document.createElement('div');
+                    weightLabel.className = 'edge-weight';
+                    weightLabel.innerText = graph[fromNode][toNode];
+                    weightLabel.style.left = `${midX}px`;
+                    weightLabel.style.top = `${midY}px`;
+                    document.getElementById('board').appendChild(weightLabel);
+                }
+            }
+        }
+
+        function selectNode(targetNode) {
+            // Activar contexto de audio ante el primer clic del usuario (exigencia de seguridad de los navegadores)
+            initAudio();
+
+            // Bloquear clics extras si ya completó la ruta ganadora con éxito
+            if (currentPosition === 'casa' && route.length > 1 && visitedShops.size === totalShopsCount && totalTime === 55) {
+                return; 
+            }
+
+            // Validar si hay conexión directa
+            if (graph[currentPosition] && graph[currentPosition][targetNode] !== undefined) {
+                const cost = graph[currentPosition][targetNode];
+                
+                totalTime += cost;
+                currentPosition = targetNode;
+                route.push(targetNode);
+                
+                if (targetNode !== 'casa') {
+                    visitedShops.add(targetNode);
+                }
+
+                soundStep(); // ¡Sonido de paso exitoso!
+                updateUI();
+                checkGameStatus();
+            } else {
+                if (currentPosition !== targetNode) {
+                    soundError(); // ¡Sonido de error de camino bloqueado!
+                    showFeedback('¡No hay una calle directa hacia ese lugar!', 'error');
+                }
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('time-display').innerText = `${totalTime} min`;
+            
+            const logHTML = route.map(step => `<span class="route-step">${namesTranslate[step]}</span>`).join(' ➔ ');
+            document.getElementById('route-log').innerHTML = logHTML;
+
+            document.querySelectorAll('.node').forEach(node => {
+                node.classList.remove('current');
+            });
+            document.getElementById(`node-${currentPosition}`).classList.add('current');
+
+            visitedShops.forEach(shop => {
+                document.getElementById(`node-${shop}`).classList.add('visited');
+            });
+        }
+
+        function checkGameStatus() {
+            if (currentPosition === 'casa' && route.length > 1) {
+                if (visitedShops.size === totalShopsCount) {
+                    if (totalTime === 55) {
+                        // RECORRIDO PERFECTO (Logro Máximo)
+                        soundVictoryMelody();
+                        showFeedback('🏆 ¡FANTÁSTICO! Encontraste la ruta perfecta de 55 minutos.', 'success');
+                        
+                        // Efectos visuales de victoria total para el estudiante
+                        document.body.classList.add('victory-pulse');
+                        document.querySelectorAll('.node').forEach(node => {
+                            node.classList.add('victory-dance');
+                        });
+                    } else {
+                        // Ruta completada pero no óptima
+                        soundSuccess();
+                        showFeedback(`✨ ¡Bien hecho! Completaste el circuito en ${totalTime} min, pero hay un camino aún más corto. ¡Sigue probando!`, 'success');
+                    }
+                } else {
+                    soundError();
+                    showFeedback('❌ Volviste a casa sin pasar por los 4 negocios. ¡Ruta incompleta!', 'error');
+                }
+            }
+        }
+
+        function showFeedback(msg, type) {
+            const el = document.getElementById('feedback-msg');
+            el.innerText = msg;
+            el.className = `feedback ${type}`;
+        }
+
+        function resetGame() {
+            currentPosition = 'casa';
+            route = ['casa'];
+            totalTime = 0;
+            visitedShops.clear();
+            
+            // Apagar efectos de victoria al reiniciar
+            document.body.classList.remove('victory-pulse');
+            document.getElementById('feedback-msg').innerText = '';
+            document.querySelectorAll('.node').forEach(node => {
+                node.classList.remove('visited', 'current', 'victory-dance');
+            });
+            document.getElementById('node-casa').classList.add('current');
+            
+            soundStep();
+            updateUI();
+        }
+    </script>
+</body>
+</html>

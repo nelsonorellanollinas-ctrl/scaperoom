@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión #8: Heladería Cyberpunk - Confetti Edition</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --panel-bg: #181a26;
+            --neon-pink: #ff2a74;
+            --neon-cyan: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-yellow: #ffe600;
+            --text-color: #e2e8f0;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            max-width: 1100px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            flex: 1;
+            min-width: 320px;
+        }
+
+        .instructions h3 {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan);
+            margin-top: 0;
+        }
+
+        .target-flavors {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            background: rgba(255, 42, 116, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed var(--neon-pink);
+        }
+
+        .flavor-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .flavor-badge.collected {
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green);
+            text-decoration: line-through;
+        }
+
+        /* Grid del Juego */
+        .grid-container {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(5, 65px);
+            grid-template-rows: repeat(5, 65px);
+            gap: 8px;
+            background: #222533;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 42, 116, 0.3);
+            width: max-content;
+            margin: 0 auto;
+        }
+
+        .cell {
+            background: #1c1e2e;
+            border: 1px solid #3d435e;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            position: relative;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .cell.target {
+            box-shadow: inset 0 0 10px var(--neon-yellow);
+            border-color: var(--neon-yellow);
+        }
+
+        .cell.start-zone {
+            background: #15252e;
+            border-color: #2a5d7c;
+        }
+
+        /* Robot */
+        #robot {
+            position: absolute;
+            font-size: 2.2rem;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 65px;
+            height: 65px;
+            filter: drop-shadow(0 0 8px var(--neon-cyan));
+        }
+
+        /* Controles */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 55px);
+            grid-template-rows: repeat(3, 55px);
+            gap: 5px;
+        }
+
+        .btn {
+            background: #1a1d29;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.1s;
+            box-shadow: 0 0 5px rgba(0, 240, 255, 0.2);
+        }
+
+        .btn:active {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .btn-action {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            font-weight: bold;
+        }
+
+        .btn-action:active {
+            background: var(--neon-pink);
+            color: #fff;
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        /* Estado del juego */
+        .status-box {
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            background: #090a0f;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid var(--neon-cyan);
+        }
+
+        .counter {
+            font-size: 1.3rem;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow);
+        }
+
+        /* Canvas para el Confeti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 99;
+            display: none;
+        }
+
+        /* Modal de Éxito */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            border: 3px solid var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal h2 {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            margin-top: 0;
+            font-size: 2.2rem;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Misión #8 : Heladería</h1>
+
+    <div class="container">
+        <div class="panel instructions">
+            <h3>🤖 Instrucciones de la Misión</h3>
+            <p>¡El sistema automático de la heladería está listo! Mueve el robot usando las flechas para posicionarte sobre los sabores correctos. Pulsa el botón central <strong>(🔘)</strong> para recoger una bocha.</p>
+            
+            <p>A Dina le encanta el helado de: </p>
+            <div class="target-flavors">
+                <div class="flavor-badge" id="badge-🍒">🍒 Cereza</div>
+                <div class="flavor-badge" id="badge-🍦">🍦 Vainilla</div>
+                <div class="flavor-badge" id="badge-🍓">🍓 Fresa</div>
+            </div>
+
+            <p>⚠️ <strong>Reto de optimización:</strong> ¿Cuál es el <strong>menor número de movimientos posibles</strong> (flechas + agarres) para despachar el helado preferido de Dina?</p>
+            
+            <div class="status-box">
+                <div>Movimientos totales: <span id="move-count" class="counter">0</span></div>
+                <div>Bochas recolectadas: <span id="bochas-count" class="counter">0/3</span></div>
+                <div id="log-message" style="color: #8a92b2; margin-top: 8px;">> Sistema inicializado.</div>
+            </div>
+        </div>
+
+        <div class="panel controls-panel">
+            <div class="grid-container" id="grid">
+                <div id="robot">🤖</div>
+            </div>
+
+            <div class="dpad">
+                <button class="btn" onclick="move(-1, -1)">↖️</button>
+                <button class="btn" onclick="move(0, -1)">🔼</button>
+                <button class="btn" onclick="move(1, -1)">↗️</button>
+                <button class="btn" onclick="move(-1, 0)">◀️</button>
+                <button class="btn btn-action" onclick="grabBocha()">🔘</button>
+                <button class="btn" onclick="move(1, 0)">▶️</button>
+                <button class="btn" onclick="move(-1, 1)">↙️</button>
+                <button class="btn" onclick="move(0, 1)">🔽</button>
+                <button class="btn" onclick="move(1, 1)">↘️</button>
+            </div>
+            
+            <button class="btn btn-action" style="width: 100%; padding: 10px;" onclick="resetGame()">Reiniciar Robot</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="modal" id="victory-modal">
+        <div class="modal-content">
+            <h2 id="modal-title">¡MISIÓN COMPLETADA! 🍦🎉</h2>
+            <p id="modal-desc">Lograste armar el helado de Dina con éxito.</p>
+            <p style="font-size: 1.2rem;">Tu puntuación: <strong id="final-moves" style="color: var(--neon-yellow);">0</strong> movimientos.</p>
+            <div id="efficiency-feedback" style="margin: 15px 0; font-weight: bold;"></div>
+            <p style="color: #a0aec0; font-size: 0.9rem;">💡 El camino óptimo requiere exactamente 9 pasos en total (6 movimientos + 3 acciones de agarre).</p>
+            <button class="btn-reset" onclick="closeModal()">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const mapData = [
+            ['🍒', '🍊', '🍇', '🍍', '🍒'], 
+            ['🍉', '🍇', '🍌', '🍐', '🥥'],
+            ['🍓', '🫐', '🍋', '🍎', '🥝'],
+            ['🍪', '🍫', '🕳️', '🍦', '🥜'], 
+            ['', '', '🤖', '', ''] 
+        ];
+
+        const targets = ['🍒', '🍦', '🍓'];
+        let collected = [];
+        let robotX = 2;
+        let robotY = 4;
+        let totalMoves = 0;
+
+        // Configuración para el Confeti Animado
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiParticles = [];
+        let isConfettiActive = false;
+        const neonColors = ['#ff2a74', '#00f0ff', '#39ff14', '#ffe600', '#ff00ff'];
+
+        // Inicializar Audio Context
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'move') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'grab') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(700, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'perfect_victory') {
+                // Fanfarria Retro Compleja Cyberpunk (Arpegio Ascendente)
+                const now = audioCtx.currentTime;
+                const melody = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50]; // Acorde Do Mayor extendido
+                melody.forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.type = i % 2 === 0 ? 'square' : 'triangle';
+                    o.frequency.setValueAtTime(freq, now + (i * 0.08));
+                    g.gain.setValueAtTime(0.1, now + (i * 0.08));
+                    g.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.08) + 0.3);
+                    o.start(now + (i * 0.08)); o.stop(now + (i * 0.08) + 0.3);
+                });
+            } else if (type === 'victory') {
+                // Pitido de victoria estándar si la ruta no fue la corta
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+
+        // --- SISTEMA DE CONFETI EN CANVAS ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createConfetti() {
+            confettiParticles = [];
+            for (let i = 0; i < 150; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 5,
+                    color: neonColors[Math.floor(Math.random() * neonColors.length)],
+                    speedX: Math.random() * 4 - 2,
+                    speedY: Math.random() * 5 + 4,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 4 - 2
+                });
+            }
+        }
+
+        function animateConfetti() {
+            if (!isConfettiActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiParticles.forEach((p) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                // Re-bucle si sale de la pantalla baja
+                if (p.y > canvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                // Efecto de brillo neón en el confeti
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+            });
+
+            requestAnimationFrame(animateConfetti);
+        }
+
+        function startConfettiEffect() {
+            canvas.style.display = 'block';
+            isConfettiActive = true;
+            createConfetti();
+            animateConfetti();
+        }
+
+        function stopConfettiEffect() {
+            isConfettiActive = false;
+            canvas.style.display = 'none';
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // --- LÓGICA DEL JUEGO ---
+        const gridElement = document.getElementById('grid');
+        const cellSize = 65;
+        const gap = 8;
+        const padding = 12;
+
+        function buildGrid() {
+            document.querySelectorAll('.cell').forEach(c => c.remove());
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    const item = mapData[r][c];
+                    if (r === 4 && (c !== 2)) continue;
+
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.innerText = (item !== '🤖' && item !== '🕳️') ? item : '';
+                    
+                    if (targets.includes(item)) cell.classList.add('target');
+                    if (r === 4 && c === 2) cell.classList.add('start-zone');
+
+                    cell.style.gridRow = r + 1;
+                    cell.style.gridColumn = c + 1;
+                    gridElement.appendChild(cell);
+                }
+            }
+            updateRobotPosition();
+        }
+
+        function updateRobotPosition() {
+            const robotElement = document.getElementById('robot');
+            const topPos = padding + robotY * (cellSize + gap);
+            const leftPos = padding + robotX * (cellSize + gap);
+            robotElement.style.top = `${topPos}px`;
+            robotElement.style.left = `${leftPos}px`;
+        }
+
+        function move(dx, dy) {
+            if (isConfettiActive) return; // Bloquear si ya ganó
+            let newX = robotX + dx;
+            let newY = robotY + dy;
+
+            if (newX >= 0 && newX < 5 && newY >= 0 && newY < 5) {
+                if (newY === 4 && newX !== 2) { playSound('error'); return; }
+                
+                robotX = newX;
+                robotY = newY;
+                totalMoves++;
+                
+                document.getElementById('move-count').innerText = totalMoves;
+                updateRobotPosition();
+                playSound('move');
+                log(`Mover a posición [${robotX}, ${robotY}]`);
+            } else {
+                playSound('error');
+            }
+        }
+
+        function grabBocha() {
+            if (isConfettiActive) return;
+            totalMoves++;
+            document.getElementById('move-count').innerText = totalMoves;
+            
+            const currentItem = mapData[robotY][robotX];
+            
+            if (targets.includes(currentItem)) {
+                if (!collected.includes(currentItem)) {
+                    collected.push(currentItem);
+                    playSound('grab');
+                    log(`¡Bocha de ${currentItem} recolectada con éxito!`);
+                    
+                    const badge = document.getElementById(`badge-${currentItem}`);
+                    if (badge) badge.classList.add('collected');
+                    
+                    document.getElementById('bochas-count').innerText = `${collected.length}/3`;
+                    
+                    if (collected.length === targets.length) {
+                        triggerVictory();
+                    }
+                } else {
+                    log(`Ya tienes el sabor ${currentItem} en el cono.`, '#ffe600');
+                    playSound('error');
+                }
+            } else {
+                log('No hay un sabor válido aquí.', '#ff2a74');
+                playSound('error');
+            }
+        }
+
+        function log(msg, color = '#8a92b2') {
+            const logBox = document.getElementById('log-message');
+            logBox.innerText = `> ${msg}`;
+            logBox.style.color = color;
+        }
+
+        function triggerVictory() {
+            document.getElementById('final-moves').innerText = totalMoves;
+            const feedbackText = document.getElementById('efficiency-feedback');
+            const titleText = document.getElementById('modal-title');
+            const descText = document.getElementById('modal-desc');
+
+            if (totalMoves === 9) {
+                // Victoria con la RUTA CORTA / ÓPTIMA (9 movimientos)
+                playSound('perfect_victory');
+                startConfettiEffect(); // Disparar efectos de confeti
+                
+                titleText.innerHTML = "🏆 ¡RUTA PERFECTA DETECTADA! 🏆";
+                titleText.style.color = "var(--neon-green)";
+                titleText.style.textShadow = "0 0 15px var(--neon-green)";
+                descText.innerText = "¡Excelente hackeo del sistema! Encontraste el algoritmo óptimo de 9 pasos para Dina.";
+                feedbackText.innerText = "¡Desempeño de nivel Maestro de Datos (100% Eficiencia)!";
+                feedbackText.style.color = "var(--neon-cyan)";
+            } else {
+                // Victoria con ruta alternativa/larga
+                playSound('victory');
+                titleText.innerHTML = "¡MISIÓN COMPLETADA! 🍦";
+                titleText.style.color = "var(--neon-yellow)";
+                descText.innerText = "Armaste el helado, pero gastaste demasiada energía en el procesador.";
+                feedbackText.innerText = `Completado en ${totalMoves} pasos. El reto requiere optimizarlo a solo 9.`;
+                feedbackText.style.color = "var(--neon-pink)";
+            }
+            
+            setTimeout(() => {
+                document.getElementById('victory-modal').style.display = 'flex';
+            }, 300);
+        }
+
+        function closeModal() {
+            document.getElementById('victory-modal').style.display = 'none';
+            stopConfettiEffect();
+            resetGame();
+        }
+
+        function resetGame() {
+            robotX = 2;
+            robotY = 4;
+            totalMoves = 0;
+            collected = [];
+            
+            document.getElementById('move-count').innerText = '0';
+            document.getElementById('bochas-count').innerText = '0/3';
+            
+            targets.forEach(t => {
+                const badge = document.getElementById(`badge-${t}`);
+                if (badge) badge.classList.remove('collected');
+            });
+            
+            updateRobotPosition();
+            log('Sistema reiniciado. Posición base cargada.');
+        }
+
+        buildGrid();
+    </script>
+</body>
+</html>

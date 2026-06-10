@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión #4: Árboles - Edición Neón Cyberpunk</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #0d0e15;
+            color: #e0e4f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #141724;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #322554;
+            box-shadow: 0 0 30px rgba(142, 68, 173, 0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5), 0 0 20px rgba(0, 255, 204, 0.2);
+            border-bottom: 2px solid #ff007f;
+            padding-bottom: 15px;
+            margin-top: 0;
+        }
+        .consigna {
+            font-size: 1.05em;
+            line-height: 1.6;
+            text-align: left;
+            background: #1b1f32;
+            padding: 18px;
+            border-left: 5px solid #ff007f;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+        .consigna strong {
+            color: #ff007f;
+            text-shadow: 0 0 5px rgba(255, 0, 127, 0.3);
+        }
+        .canvas-container {
+            position: relative;
+            margin: 20px auto;
+            width: 500px;
+            height: 380px;
+            background: #090a0f;
+            border: 2px solid #00ffcc;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.15), inset 0 0 15px rgba(0,0,0,0.6);
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .options-container {
+            margin-top: 30px;
+        }
+        .options-title {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 18px;
+            color: #00ffcc;
+            text-shadow: 0 0 8px rgba(0, 255, 204, 0.3);
+        }
+        .btn-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .btn-option {
+            background-color: #16192b;
+            border: 2px solid #ff007f;
+            color: #ff007f;
+            padding: 14px 28px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 0 0 5px rgba(255, 0, 127, 0.4);
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.1);
+        }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            background-color: #ff007f;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.6);
+        }
+        .btn-option.correct {
+            background-color: #00ffcc !important;
+            border-color: #00ffcc !important;
+            color: #090a0f !important;
+            text-shadow: none !important;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.8) !important;
+            animation: pulse 0.6s infinite alternate;
+        }
+        .btn-option.incorrect {
+            background-color: #2a0813 !important;
+            border-color: #ff3333 !important;
+            color: #ff3333 !important;
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.4) !important;
+            animation: shake 0.4s ease;
+        }
+        #feedback {
+            margin-top: 25px;
+            font-size: 1.4em;
+            font-weight: bold;
+            min-height: 40px;
+        }
+        .success-text {
+            color: #00ffcc;
+            text-shadow: 0 0 12px rgba(0, 255, 204, 0.6);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .error-text {
+            color: #ff3333;
+            text-shadow: 0 0 10px rgba(255, 51, 51, 0.5);
+        }
+        .explanation {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #122228;
+            border-radius: 10px;
+            border: 2px solid #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+            text-align: left;
+            display: none;
+            animation: slideDown 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .explanation h3 {
+            color: #00ffcc;
+            margin-top: 0;
+        }
+
+        /* Animaciones CSS */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Partículas / Destellos de Neón flotantes */
+        .confetti {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: fall linear forwards;
+            pointer-events: none;
+            z-index: 10;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10px); opacity: 1; }
+            100% { transform: translateY(400px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Misión #4: Árboles</h1>
+    
+    <div class="consigna">
+        <strong>Consigna a resolver:</strong> Andrea quiere colocar árboles en su jardín y debe cercarlos de manera que todos queden resguardados dentro del perímetro. Si observamos los árboles desde arriba en el radar, la cerca láser se ajustará perfectamente tocando únicamente los nodos de los árboles más exteriores (Cápsula Convexa).
+        <br><br>
+        ¡Analiza el mapa táctico de abajo para hallar la solución!
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
+        <canvas id="gardenCanvas" width="500" height="380"></canvas>
+    </div>
+
+    <div class="options-container">
+        <div class="options-title">¿Cuántos árboles tocará la cerca de neón?</div>
+        <div class="btn-grid">
+            <button class="btn-option" onclick="checkAnswer(4, this)">4</button>
+            <button class="btn-option" onclick="checkAnswer(5, this)">5</button>
+            <button class="btn-option" onclick="checkAnswer(6, this)">6</button>
+            <button class="btn-option" onclick="checkAnswer(7, this)">7</button>
+            <button class="btn-option" onclick="checkAnswer(8, this)">8</button>
+            <button class="btn-option" onclick="checkAnswer(9, this)">9</button>
+        </div>
+    </div>
+
+    <div id="feedback"></div>
+
+    <div class="explanation" id="explanationBox">
+        <h3>⚡ ¡Cápsula Convexa Activada!</h3>
+        <p>Al trazar el perímetro exterior continuo, el rayo láser de la cerca se ancla perfectamente en exactamente <strong>6 árboles exteriores</strong> (los cuales quedan indexados del 1 al 6 en tu pantalla).</p>
+        <p>El resto del ecosistema de árboles interiores y el espía castor quedan seguros en el núcleo interno sin interactuar con la línea láser de contención.</p>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gardenCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasContainer = document.getElementById('canvasContainer');
+
+    // Coordenadas de los árboles recreadas fielmente
+    const trees = [
+        { x: 100, y: 150, outer: true, id: 1 },
+        { x: 200, y: 110, outer: false },
+        { x: 320, y: 100, outer: true, id: 2 },
+        { x: 420, y: 160, outer: true, id: 3 },
+        { x: 440, y: 280, outer: true, id: 4 },
+        { x: 280, y: 310, outer: true, id: 5 },
+        { x: 120, y: 260, outer: true, id: 6 },
+        { x: 180, y: 200, outer: false },
+        { x: 240, y: 250, outer: false },
+        { x: 290, y: 195, outer: false }
+    ];
+
+    // Ruta de la cerca (Cápsula convexa que conecta los árboles exteriores)
+    const fencePath = [
+        { x: 100, y: 150 },
+        { x: 320, y: 100 },
+        { x: 420, y: 160 },
+        { x: 440, y: 280 },
+        { x: 280, y: 310 },
+        { x: 120, y: 260 }
+    ];
+
+    let showFence = false;
+    let solved = false;
+
+    // Sintetizador Web Audio API para efectos Sci-Fi Retro
+    function playSound(type) {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const audioCtx = new AudioContext();
+            
+            if (type === 'correct') {
+                // Arpegio / Acorde Cyberpunk ascendente
+                const freqs = [329.63, 440.00, 554.37, 659.25, 880.00]; // E4, A4, C#5, E5, A5
+                freqs.forEach((f, index) => {
+                    setTimeout(() => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.value = f;
+                        
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.value = 1500;
+
+                        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                        
+                        osc.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.5);
+                    }, index * 60);
+                });
+            } else if (type === 'incorrect') {
+                // Sonido Glitch de error/distorsión corta
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(90, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            }
+        } catch (e) {
+            console.log("Audio blockeado por políticas del navegador hasta que interactúes.");
+        }
+    }
+
+    // Renderizar los árboles con resplandor neón
+    function drawTree(x, y, isOuter, solvedId) {
+        ctx.save();
+        
+        // Aura fluorescente tras los árboles del perímetro externo
+        if (isOuter) {
+            ctx.beginPath();
+            ctx.arc(x, y, 22, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 255, 150, 0.15)';
+            ctx.shadowColor = '#00ffaa';
+            ctx.shadowBlur = 12;
+            ctx.fill();
+        }
+
+        // Follaje Principal del árbol
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = isOuter ? '#00ffaa' : '#00a877';
+        ctx.fill();
+        
+        // Núcleo brillante
+        ctx.beginPath();
+        ctx.arc(x - 3, y - 3, 10, 0, Math.PI * 2);
+        ctx.fillStyle = isOuter ? '#99ffdd' : '#00cc99';
+        ctx.fill();
+
+        // Punto de anclaje central
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#090a0f';
+        ctx.fill();
+
+        // Etiquetas numéricas neón al resolver correctamente
+        if (showFence && isOuter && solvedId) {
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff007f';
+            ctx.shadowColor = '#ff007f';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(solvedId, x, y);
+        }
+        
+        ctx.restore();
+    }
+
+    // Mascota / Castor holográfico
+    function drawCastor() {
+        const cx = 350;
+        const cy = 230;
+        ctx.save();
+        
+        ctx.shadowColor = '#ffaa00';
+        ctx.shadowBlur = 6;
+        
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffaa00';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx - 8, cy - 3, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffcc66';
+        ctx.fill();
+        
+        ctx.beginPath();
+        ctx.arc(cx - 10, cy - 4, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#090a0f';
+        ctx.fill();
+        
+        ctx.restore();
+    }
+
+    // Bucle principal de dibujo
+    function drawScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Cuadrícula táctica de fondo estilo radar
+        ctx.save();
+        ctx.strokeStyle = '#141824';
+        ctx.lineWidth = 1;
+        for (let i = 25; i < canvas.width; i += 25) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+        }
+        for (let j = 25; j < canvas.height; j += 25) {
+            ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(canvas.width, j); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Dibujar Cerca Láser
+        if (showFence) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(fencePath[0].x, fencePath[0].y);
+            for (let i = 1; i < fencePath.length; i++) {
+                ctx.lineTo(fencePath[i].x, fencePath[i].y);
+            }
+            ctx.closePath();
+            
+            // Estilo de línea láser magenta neón brillante
+            ctx.strokeStyle = '#ff007f';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#ff007f';
+            ctx.shadowBlur = 15;
+            ctx.stroke();
+            
+            ctx.fillStyle = 'rgba(255, 0, 127, 0.04)';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        drawCastor();
+
+        // Renderizar árboles sobre el radar
+        trees.forEach(t => {
+            drawTree(t.x, t.y, t.outer, t.id);
+        });
+    }
+
+    // Chispas y ráfagas neón al acertar
+    function createNeonParticles() {
+        const colors = ['#00ffcc', '#ff007f', '#ffff00', '#00ff66'];
+        for (let i = 0; i < 60; i++) {
+            const p = document.createElement('div');
+            p.classList.add('confetti');
+            p.style.left = Math.random() * 100 + '%';
+            p.style.top = '0px';
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            p.style.backgroundColor = randomColor;
+            p.style.boxShadow = `0 0 8px ${randomColor}`;
+            p.style.transform = `scale(${Math.random() * 1.2 + 0.6})`;
+            p.style.animationDuration = (Math.random() * 1.2 + 0.8) + 's';
+            canvasContainer.appendChild(p);
+            
+            setTimeout(() => { p.remove(); }, 2000);
+        }
+    }
+
+    // Comprobador lógico de respuestas
+    function checkAnswer(val, buttonElement) {
+        if (solved) return; // Congelar interfaz al resolver con éxito
+
+        const feedback = document.getElementById('feedback');
+        document.querySelectorAll('.btn-option').forEach(btn => {
+            btn.classList.remove('incorrect');
+        });
+
+        if (val === 6) {
+            solved = true;
+            showFence = true;
+            buttonElement.classList.add('correct');
+            feedback.innerHTML = "<span class='success-text'>¡ACCESO CONCEDIDO! PERÍMETRO CORRECTO: 6 ÁRBOLES</span>";
+            document.getElementById('explanationBox').style.display = 'block';
+            
+            playSound('correct');
+            createNeonParticles();
+            drawScene();
+        } else {
+            buttonElement.classList.add('incorrect');
+            feedback.innerHTML = "<span class='error-text'>ERROR DE PERÍMETRO: Intento inválido. Vuelve a escanear.</span>";
+            playSound('incorrect');
+        }
+    }
+
+    // Lanzamiento inicial
+    drawScene();
+</script>
+
+</body>
+</html>
